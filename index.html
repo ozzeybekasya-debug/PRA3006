@@ -521,10 +521,10 @@
             // Splitting the EC number into its four numerical components as strings.
             const parts = code.split(".");
             // Constructing and storing the appropriate EC prefix at each classification level.
-            ecLevels.forEach(({ depth }, i) => {
-              byLevel[i].add(
-                parts.slice(0, depth).join(".")
-              );
+            ecLevels.forEach((level, i) => {
+              const depth = level.depth;
+              const prefix = parts.slice(0, depth).join(".");
+              byLevel[i].add(prefix);
             });
           }
         }
