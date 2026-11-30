@@ -1,0 +1,111 @@
+document
+│
+├── <!DOCTYPE html>
+│
+└── html [lang="en"]                 ← Root element
+    │
+    ├── head
+    │   ├── link [rel="icon"]
+    │   ├── meta [charset="UTF-8"]
+    │   ├── meta [name="viewport"]
+    │   ├── title
+    │   └── style                   ← Internal CSS
+    │
+    └── body
+        │
+        ├── p.course-name
+        │
+        ├── h1                      ← Main title
+        │
+        ├── div.research-question-box
+        │   ├── h2
+        │   └── p
+        │
+        ├── details                 ← For more information
+        │   │
+        │   ├── summary
+        │   │   └── strong
+        │   │
+        │   ├── details             ← EC classifications
+        │   │   ├── summary
+        │   │   ├── p.small-text
+        │   │   │
+        │   │   ├── figure
+        │   │   │   ├── img.responsive-img
+        │   │   │   └── figcaption
+        │   │   │       ├── br
+        │   │   │       └── a
+        │   │   │
+        │   │   └── figure
+        │   │       ├── img.responsive-img
+        │   │       └── figcaption
+        │   │           ├── br
+        │   │           └── a
+        │   │
+        │   ├── details             ← Investigated pathways
+        │   │   ├── summary
+        │   │   ├── p.small-text
+        │   │   │
+        │   │   └── ul.small-text.pathway-list
+        │   │       │
+        │   │       ├── li          ← Carbohydrate metabolism
+        │   │       │   ├── strong
+        │   │       │   └── ul
+        │   │       │       ├── li  ← WP534
+        │   │       │       ├── li  ← WP134
+        │   │       │       ├── li  ← WP500
+        │   │       │       └── li  ← WP78
+        │   │       │
+        │   │       ├── li          ← Lipid metabolism
+        │   │       │   ├── strong
+        │   │       │   └── ul
+        │   │       │       ├── li  ← WP357
+        │   │       │       ├── li  ← WP143
+        │   │       │       ├── li  ← WP311
+        │   │       │       └── li  ← WP197
+        │   │       │
+        │   │       └── li          ← Amino acid/redox metabolism
+        │   │           ├── strong
+        │   │           └── ul
+        │   │               ├── li  ← WP1495
+        │   │               ├── li  ← WP465
+        │   │               ├── li  ← WP497
+        │   │               └── li  ← WP100
+        │   │
+        │   └── details             ← Methodology
+        │       ├── summary
+        │       │
+        │       └── ol.small-text
+        │           │
+        │           ├── li          ← Data collection
+        │           │   └── strong
+        │           │
+        │           ├── li          ← Gene overlap
+        │           │   ├── strong
+        │           │   └── figure
+        │           │       ├── img.responsive-img
+        │           │       └── figcaption
+        │           │           ├── br
+        │           │           └── a
+        │           │
+        │           ├── li          ← EC-based similarity
+        │           │   ├── strong
+        │           │   ├── code    ← 3.5.4.6
+        │           │   ├── code    ← 3
+        │           │   ├── code    ← 3.5
+        │           │   ├── code    ← 3.5.4
+        │           │   └── code    ← 3.5.4.6
+        │           │
+        │           └── li          ← Visualisation
+        │               └── strong
+        │
+        ├── section#trial-results
+        │   ├── h2#trial-heading
+        │   ├── p#trial-status
+        │   └── div#trial-chart     ← Initially empty
+        │
+        ├── script                  ← JavaScript + SPARQL
+        │
+        └── div.conclusion-box
+            ├── h2
+            └── p
