@@ -821,37 +821,54 @@
         // Create a formatting function that displays decimal values as percentages.
         const percent = d3.format(".0%");
         // Create a responsive and accessibly labelled SVG container for the scatterplot.
-        // Storing the results of the current pathway comparison.
-        pairs.push({
+        const svg = panel.append("svg")
+          .attr("viewBox", "0 0 610 355")
+          .style("width", "100%")
+          .style("display", "block")
+          .attr("role", "img")
+          .attr(
+            "aria-label",
+            `Gene overlap and EC level ${level.depth} similarity with linear regression`
+          );
 
-          // Creating a label identifying the pathway pair.
-          label: `${idA} vs ${idB}`,
+        // Draw the horizontal axis with percentage ticks from 0% to 20%.
+        svg.append("g")
+          .attr("transform", "translate(0,305)")
+          .call(
+            d3.axisBottom(x)
+              .tickValues([0, 0.05, 0.10, 0.15, 0.20])
+              .tickFormat(percent)
+          );
 
-          // Recording the number of retrieved genes in each pathway.
-          geneCounts: `${a.size} / ${b.size}`,
+        // Draw the vertical axis with percentage ticks from 0% to 100%.
+        svg.append("g")
+          .attr("transform", "translate(65,0)")
+          .call(
+            d3.axisLeft(y)
+              .ticks(5)
+              .tickFormat(percent)
+          );
 
-          // Calculating the number of genes shared by both pathways.
-          shared: hasGeneLists
-            ? intersection(a, b).size
-            : null,
+        // Add the horizontal axis label describing gene overlap.
+        svg.append("text")
+          .attr("x", 325)
+          .attr("y", 345)
+          .attr("text-anchor", "middle")
+          .attr("fill", "#273841")
+          .text("Gene overlap (Jaccard index)");
 
-          // Calculating gene overlap using the complete gene Sets.
-          overlap: hasGeneLists
-            ? jaccard(a, b)
-            : null,
-
-          // Recording EC annotation coverage among the nonshared genes.
-          coverage: hasGeneLists
-            ? `${ecA.annotatedGenes}/${onlyA.size} | ${ecB.annotatedGenes}/${onlyB.size}`
-            : "Not assessable",
-
-          // Calculating Jaccard similarity between the nonshared-gene EC profiles at all four levels.
-          similarity: ecLevels.map((_, i) =>
-            hasEcProfiles
-              ? jaccard(ecA.byLevel[i], ecB.byLevel[i])
-              : null
+        // Add the rotated vertical axis label describing EC similarity.
+        svg.append("text")
+          .attr(
+            "transform",
+            "translate(17,165) rotate(-90)"
           )
-        });
+          .attr("text-anchor", "middle")
+          .attr("fill", "#273841")
+          .text("EC similarity (Jaccard index)");
+
+// Generate a unique identifier for the current chart's clipping region.
+const clipId = `trial-plot-clip-${i}`;
         // Define a rectangular clipping region matching the plotting area.
         svg.append("defs")
           .append("clipPath")
