@@ -441,7 +441,7 @@
       // Retrieving Data from Wikidata
       async function runQuery(query) {
 
-        // Constructing the Wikidata URL. new URL(): the URL constructor combines my relative path and base URL to create an absolute URL. A URL object allows me to manipulate URL through properties such as .searchParams
+        // Constructing the Wikidata URL.
         const endpointUrl = new URL(endpoint);
         endpointUrl.searchParams.set("query", query);
         endpointUrl.searchParams.set("format", "json");
@@ -454,7 +454,7 @@
             signal: AbortSignal.timeout(100000)
           });
 
-          // Checking whether the HTTP response is successful. The ! symbol is the logical NOT operator. The condition means “if the response is not successful, throw an error.” A few important HTTP status codes: 200 → OK 400 → Bad Request 403 → Forbidden 404 → Not Found. throw new Error() stops the normal execution of the function, so the Promise it returns becomes rejected. We need to check .ok manually because fetch() can successfully receive a response even when the server returns an HTTP error such as 404.
+          // Checking whether the HTTP response is successful. 
           if (!response.ok) {
             throw new Error(`HTTP ${response.status}`);
           }
@@ -1015,7 +1015,6 @@ const clipId = `trial-plot-clip-${i}`;
       }
 
       // Executing the Analysis
-
       // Executing the main function and handle any errors propagated during the analysis.
       main().catch(error => {
         // Displaying the error message on the webpage.
