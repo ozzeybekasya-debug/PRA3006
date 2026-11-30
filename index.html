@@ -503,6 +503,7 @@
 
       // Constructing EC profiles at all four classification levels for a given Set of genes.
       function ecProfile(genes, ecByGene) {
+        
         // Creating four independent empty Sets to store unique EC classifications.
         const byLevel = ecLevels.map(() => new Set());
         // Initializing a counter for genes with usable EC annotations.
@@ -529,8 +530,8 @@
         }
         // Returning the four EC profiles and the number of annotated genes.
         return {
-          byLevel,
-          annotatedGenes
+          byLevel: byLevel,
+          annotatedGenes: annotatedGenes
         };
       }
 
@@ -1031,7 +1032,7 @@ const clipId = `trial-plot-clip-${i}`;
       limited evidence for a linear relationship between gene overlap 
       and EC-based functional similarity. Pearson correlation coefficients indicated weak positive linear 
       associations at EC levels between 1 and 3, r values are in the range(0.114,0.257), 
-      with the R² values betweem 0.013 and 0.066. 
+      with the R² values between 0.013 and 0.066. 
       A stronger positive correlation was observed at EC level 4 (r = 0.486, R² = 0.236), 
       although this result may be influenced by the pathway pair with unusually high gene overlap (the outlier).
       Several pathway pairs showed substantial functional similarity 
