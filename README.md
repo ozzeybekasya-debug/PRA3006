@@ -16,6 +16,12 @@ and visualize them on a webpage using D3.js.
 
 To what extent is gene overlap associated with Enzyme Comission (EC) classification based functional similarity among enzymes encoded by non-shared genes across 12 selected human metabolic pathways from WikiPathways, and how does this association vary across the four EC classification level?
 
+### Running the Project
+Open `index.html` directly in a modern web browser.
+No installation or local server is required.
+An internet connection is necessary to retrieve live data
+from Wikidata and load the D3.js library.
+
 ### Data Sources
 
 Pathway–gene associations were retrieved from Wikidata using SPARQL. Human metabolic pathways were selected using their WikiPathways identifiers.
@@ -23,14 +29,16 @@ Protein-coding status and EC annotations are queried separately in Wikidata.
 
 ### Files
 
-- `queries/pathway_genes.sparql` — Retrieves the genes associated with the
-  selected pathways.
-- `queries/enzyme_ec.sparql` — Retrieves protein-coding status and EC numbers
-  for the selected pathway genes where annotations are available.
-- `index.html` — Contains the project webpage, which currently displays
-  the title and research question.
-- `analyze.js` — The JavaScript file for calculating gene overlap and
-  comparing EC annotations among non-shared genes.
+### Files
+- `index.html` — Contains the complete project webpage, including
+  CSS styling, embedded SPARQL
+  queries, JavaScript analysis, and interactive D3.js visualisations.
+- `images/` — Contains the images used to illustrate EC classification
+  and the Jaccard similarity index.
+- `HTMLtree.txt` — Provides a hierarchical representation of the HTML
+  document structure, illustrating the relationships between HTML elements.
+- `LICENSE` 
+- `README.md` — Provides an overview of the project, my research question, and instructions for running the webpage.
 
 ### License
 

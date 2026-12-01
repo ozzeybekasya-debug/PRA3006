@@ -305,7 +305,7 @@ async function main() {
 
   // Displaying Results
   // Displaying all pathway comparisons in the web console.
-  // console.table(pairs);
+  console.table(pairs);
 
   // Generating the four scatterplots.
   drawCharts(pairs);

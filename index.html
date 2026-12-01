@@ -443,6 +443,7 @@
         endpointUrl.searchParams.set("query", query);
         endpointUrl.searchParams.set("format", "json");
         try {
+          
           // Sending the query to Wikidata.
           const response = await fetch(endpointUrl, {
             headers: {
@@ -458,13 +459,16 @@
 
           // Converting the JSON response into a JavaScript object.
           const data = await response.json();
+         
           // Returning the SPARQL result rows.
           return data.results.bindings;
         } catch (error) {
+          
           // Distinguishing timeout errors from other request errors.
           const reason = error.name === "TimeoutError"
             ? "No response within 100 seconds. Try reloading the page."
             : error.message;
+         
           // Reporting the failed request.
           throw new Error(
             `Wikidata request failed. ${reason}`
@@ -504,20 +508,28 @@
         
         // Creating four independent empty Sets to store unique EC classifications.
         const byLevel = ecLevels.map(() => new Set());
+        
         // Initializing a counter for genes with usable EC annotations.
         let annotatedGenes = 0;
+        
         // Iterating over every gene in the provided Set.
         for (const gene of genes) {
+          
           // Retrieving the EC numbers associated with the current gene.
           const codes = ecByGene.get(gene);
+          
           // Skipping the gene if it has no usable EC annotations.
           if (!codes?.size) continue;
+          
           // Counting the gene as having usable EC annotations.
           annotatedGenes++;
+          
           // Processing every EC number associated with the current gene.
           for (const code of codes) {
+            
             // Splitting the EC number into its four numerical components as strings.
             const parts = code.split(".");
+            
             // Constructing and storing the appropriate EC prefix at each classification level.
             ecLevels.forEach((level, i) => {
               const depth = level.depth;
@@ -526,6 +538,7 @@
             });
           }
         }
+        
         // Returning the four EC profiles and the number of annotated genes.
         return {
           byLevel: byLevel,
@@ -534,14 +547,13 @@
       }
 
       // Main Analysis
-
       // Coordinating data retrieval, processing and visualization.
       async function main() {
 
         // Loading the D3.js library.
         updateStatus("Loading D3…");
-        
         d3 = await import("https://cdn.jsdelivr.net/npm/d3@7/+esm");
+        
         // Retrieving pathway-gene associations.
         updateStatus("Loading pathway genes...");
         const geneRows = await runQuery(pathwayGenesQuery);
@@ -563,12 +575,15 @@
         const genesByPathway = new Map(
           pathwayIds.map(id => [id, new Set()])
         );
+        
         // Processing each retrieved pathway-gene association.
         for (const row of geneRows) {
+          
           // Retrieving the gene Set associated with the pathway in the current row.
           const genes = genesByPathway.get(
             row.wpid?.value
           );
+          
           // Adding the gene URI if the pathway and gene identifier are available.
           if (genes && row.gene?.value) {
             genes.add(row.gene.value);
@@ -578,8 +593,10 @@
         // Organizing Gene-EC Associations
         // Initializing a Map associating gene URIs with Sets of EC numbers.
         const ecByGene = new Map();
+        
         // Processing each retrieved gene-EC association.
         for (const row of ecRows) {
+          
           // Extracting the gene URI and remove surrounding whitespace from the EC number.
           const gene = row.gene?.value;
           const ec = row.ecNumber?.value?.trim();
@@ -592,10 +609,12 @@
           ) {
             continue;
           }
+          
           // Creating an empty EC Set if the gene has not been encountered previously.
           if (!ecByGene.has(gene)) {
             ecByGene.set(gene, new Set());
           }
+          
           // Adding the valid EC number to the corresponding gene's Set.
           const codes = ecByGene.get(gene);
           codes.add(ec);
@@ -604,30 +623,43 @@
         // Comparing Pathway Pairs
         // Initialize an array to store the results of all pathway comparisons.
         const pairs = [];
+        
         // Generating all unique pathway pairs without self-comparisons or reversed duplicates.
         for (let i = 0; i < pathwayIds.length; i++) {
           for (let j = i + 1; j < pathwayIds.length; j++) {
+            
             // Retrieving the identifiers of the two pathways being compared.
             const idA = pathwayIds[i];
             const idB = pathwayIds[j];
+            
             // Retrieving the Sets of genes associated with both pathways.
             const a = genesByPathway.get(idA);
             const b = genesByPathway.get(idB);
+            
             // Checking whether both pathways have retrieved gene lists.
             const hasGeneLists =
               a.size > 0 && b.size > 0;
-            // Identifing the genes unique to each pathway by removing shared genes.
+            
+              // Identifing the genes unique to each pathway by removing shared genes.
             const onlyA = difference(a, b);
             const onlyB = difference(b, a);
+            
             // Constructing EC profiles using only the nonshared genes of each pathway.
             const ecA = ecProfile(onlyA, ecByGene);
             const ecB = ecProfile(onlyB, ecByGene);
+            
+            console.log(ecA.annotatedGenes)
+            console.log(ecB.annotatedGenes)
+
             // Checking whether both pathways have sufficient data to calculate EC similarity.
             const hasEcProfiles =
               hasGeneLists &&
               ecA.annotatedGenes > 0 &&
               ecB.annotatedGenes > 0;
-            // Storing the results of the current pathway comparison.
+            
+            console.log(hasEcProfiles)
+            
+              // Storing the results of the current pathway comparison.
             pairs.push({
 
               // Creating a label identifying the pathway pair.
@@ -660,17 +692,22 @@
             });
           }
         }
+        
         // Displaying Results
+        
         // Displaying all pathway comparisons in the web console.
         console.table(pairs);
+        
         // Generating the four scatterplots.
         drawCharts(pairs);
+        
         // Counting pathway pairs with assessable gene overlap and EC similarity at every level.
         const plotted = pairs.filter(
           pair =>
             pair.overlap !== null &&
             pair.similarity.every(score => score !== null)
         ).length;
+        
         // Displaying a summary of the number of assessable pathway comparisons.
         updateStatus(
           `${plotted} pairs have gene overlap ` +
@@ -678,19 +715,21 @@
         );
       }
 
-
       // Preparing the Visualizations
       // Preparing the common dataset and layout for all four EC classification scatterplots.
       function drawCharts(pairs) {
+        
         // Retaining only pathway pairs with assessable gene overlap and all four EC similarity scores.
         const points = pairs.filter(
           pair =>
             pair.overlap !== null &&
             pair.similarity.every(score => score !== null)
         );
+        
         // Selecting the chart container and remove any previously generated content.
         const chart = d3.select("#trial-chart");
         chart.selectAll("*").remove();
+        
         // Displaying an explanatory message and stop plotting if no assessable pairs exist.
         if (!points.length) {
           chart.append("p").text(
@@ -698,6 +737,7 @@
           );
           return;
         }
+        
         // Creating a responsive grid layout to contain the four scatterplots.
         const grid = chart.append("div")
           .style("display", "grid")
@@ -706,23 +746,25 @@
             "repeat(auto-fit, minmax(min(100%, 340px), 1fr))"
           )
           .style("gap", "16px");
-        // Generating one scatterplot for each EC classification level.
+        
+          // Generating one scatterplot for each EC classification level.
         ecLevels.forEach((level, i) => {
           drawChart(grid, points, level, i);
         });
       }
 
       // Drawing Individual Scatterplots
-
       // Create a scatterplot displaying gene overlap and EC similarity at one classification level.
       function drawChart(grid, points, level, i) {
+        
         // Create and style a separate panel for the current scatterplot.
         const panel = grid.append("section")
           .style("background-color", "white")
           .style("border", "1px solid #dce8e2")
           .style("border-radius", "12px")
           .style("padding", "14px");
-        // Display the EC classification level and its name as the panel heading.
+        
+          // Display the EC classification level and its name as the panel heading.
         panel.append("h3")
           .style("margin", "0 0 8px")
           .style("color", "#163b3d")
@@ -735,12 +777,15 @@
         const x = d3.scaleLinear()
           .domain([0, 0.2])
           .range([65, 585]);
-        // Map EC similarity values from 0–100% to reversed vertical SVG coordinates.
+        
+          // Map EC similarity values from 0–100% to reversed vertical SVG coordinates.
         const y = d3.scaleLinear()
           .domain([0, 1])
           .range([305, 25]);
-        // Create a formatting function that displays decimal values as percentages.
+        
+          // Create a formatting function that displays decimal values as percentages.
         const percent = d3.format(".0%");
+        
         // Create a responsive and accessibly labelled SVG container for the scatterplot.
         const svg = panel.append("svg")
           .attr("viewBox", "0 0 610 355")
@@ -799,6 +844,7 @@ const clipId = `trial-plot-clip-${i}`;
           .attr("y", 25)
           .attr("width", 520)
           .attr("height", 280);
+        
         // Create an SVG group that restricts plotted elements to the clipping region.
         const plot = svg.append("g")
           .attr(
@@ -830,6 +876,7 @@ const clipId = `trial-plot-clip-${i}`;
         .attr("opacity", 0.8)
         .style("pointer-events", "all")
         .style("cursor", "pointer")
+        
         // Displaying the tooltip when hovering over a circle.
         .on("mouseover", function(event, pair) {
           d3.select(this).attr("r", 9);
@@ -845,17 +892,20 @@ const clipId = `trial-plot-clip-${i}`;
         EC similarity: ${percent(pair.similarity[i])}
         EC coverage A | B: ${pair.coverage}`);
         })
+        
         // Moving the tooltip with the mouse.
         .on("mousemove", event => {
           tooltip
             .style("left", `${event.clientX + 12}px`)
             .style("top", `${event.clientY + 12}px`);
         })
+        
         // Hiding the tooltip when the mouse leaves the circle.
         .on("mouseout", function() {
           d3.select(this).attr("r", 6);
           tooltip.style("display", "none");
         });
+        
         // Chart Legend
         // Creating and styling the container for the chart legend.
         const legend = panel.append("div")
@@ -866,11 +916,13 @@ const clipId = `trial-plot-clip-${i}`;
           .style("font-size", "0.8rem")
           .style("color", "#526269")
           .style("margin-top", "8px");
+        
         // Creating a legend entry representing the pathway-pair markers.
         const dots = legend.append("span")
           .style("display", "inline-flex")
           .style("align-items", "center")
           .style("gap", "7px");
+        
         // Drawing the green circular symbol used in the legend.
         dots.append("span")
           .style("display", "inline-block")
@@ -878,9 +930,11 @@ const clipId = `trial-plot-clip-${i}`;
           .style("height", "10px")
           .style("border-radius", "50%")
           .style("background-color", "#167768");
+        
         // Adding the descriptive label for the green markers.
         dots.append("span")
           .text("Pathway pair (Jaccard indices)");
+        
         // Displaying a short explanation of the interpretation of the Jaccard index.
         panel.append("p")
           .style("font-size", "0.8rem")
@@ -895,8 +949,10 @@ const clipId = `trial-plot-clip-${i}`;
       // Executing the Analysis
       // Executing the main function and handle any errors propagated during the analysis.
       main().catch(error => {
+        
         // Displaying the error message on the webpage.
         updateStatus(`Could not load the trial results. ${error.message}`);
+        
         // Logging the error in the browser console for debugging.
         console.error(error);
       });
