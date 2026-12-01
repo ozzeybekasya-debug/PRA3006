@@ -256,6 +256,9 @@ async function main() {
       // Constructing EC profiles using only the nonshared genes of each pathway.
       const ecA = ecProfile(onlyA, ecByGene);
       const ecB = ecProfile(onlyB, ecByGene);
+      
+      console.log("ecA=", ecA)
+      console.log("ecB=", ecB)
 
       // Checking whether both pathways have sufficient data to calculate EC similarity.
       const hasEcProfiles =
