@@ -658,7 +658,7 @@
               ecB.annotatedGenes > 0;
             
             console.log(hasEcProfiles)
-            
+
               // Storing the results of the current pathway comparison.
             pairs.push({
 
@@ -693,13 +693,12 @@
           }
         }
         
-        // Displaying Results
-        
+        // Displaying Results  
         // Displaying all pathway comparisons in the web console.
         console.table(pairs);
         
         // Generating the four scatterplots.
-        drawCharts(pairs);
+        prepareScatterplots(pairs);
         
         // Counting pathway pairs with assessable gene overlap and EC similarity at every level.
         const plotted = pairs.filter(
@@ -710,14 +709,13 @@
         
         // Displaying a summary of the number of assessable pathway comparisons.
         updateStatus(
-          `${plotted} pairs have gene overlap ` +
-          "and EC similarity at all four levels."
+          `${plotted} pairs have gene overlap and EC similarity at all four levels.`
         );
       }
 
       // Preparing the Visualizations
       // Preparing the common dataset and layout for all four EC classification scatterplots.
-      function drawCharts(pairs) {
+      function prepareScatterplots(pairs) {
         
         // Retaining only pathway pairs with assessable gene overlap and all four EC similarity scores.
         const points = pairs.filter(
@@ -732,7 +730,8 @@
         
         // Displaying an explanatory message and stop plotting if no assessable pairs exist.
         if (!points.length) {
-          chart.append("p").text(
+          const paragraph = chart.append("p");
+          paragraph.text(
             "No pathway pairs have sufficient data to be plotted."
           );
           return;
@@ -749,13 +748,13 @@
         
           // Generating one scatterplot for each EC classification level.
         ecLevels.forEach((level, i) => {
-          drawChart(grid, points, level, i);
+          drawScatterplot(grid, points, level, i);
         });
       }
 
       // Drawing Individual Scatterplots
       // Create a scatterplot displaying gene overlap and EC similarity at one classification level.
-      function drawChart(grid, points, level, i) {
+      function drawScatterplot(grid, points, level, i) {
         
         // Create and style a separate panel for the current scatterplot.
         const panel = grid.append("section")
@@ -833,24 +832,7 @@
           .attr("fill", "#273841")
           .text("EC similarity (Jaccard index)");
 
-// Generate a unique identifier for the current chart's clipping region.
-const clipId = `trial-plot-clip-${i}`;
-        // Define a rectangular clipping region matching the plotting area.
-        svg.append("defs")
-          .append("clipPath")
-          .attr("id", clipId)
-          .append("rect")
-          .attr("x", 65)
-          .attr("y", 25)
-          .attr("width", 520)
-          .attr("height", 280);
-        
-        // Create an SVG group that restricts plotted elements to the clipping region.
-        const plot = svg.append("g")
-          .attr(
-            "clip-path",
-            `url(#${clipId})`
-          );
+          const plot = svg.append("g");
 
       // Creating and styling the interactive tooltip.
       const tooltip = panel.append("div")
@@ -893,13 +875,6 @@ const clipId = `trial-plot-clip-${i}`;
         EC coverage A | B: ${pair.coverage}`);
         })
         
-        // Moving the tooltip with the mouse.
-        .on("mousemove", event => {
-          tooltip
-            .style("left", `${event.clientX + 12}px`)
-            .style("top", `${event.clientY + 12}px`);
-        })
-        
         // Hiding the tooltip when the mouse leaves the circle.
         .on("mouseout", function() {
           d3.select(this).attr("r", 6);
@@ -917,32 +892,14 @@ const clipId = `trial-plot-clip-${i}`;
           .style("color", "#526269")
           .style("margin-top", "8px");
         
-        // Creating a legend entry representing the pathway-pair markers.
-        const dots = legend.append("span")
-          .style("display", "inline-flex")
-          .style("align-items", "center")
-          .style("gap", "7px");
-        
-        // Drawing the green circular symbol used in the legend.
-        dots.append("span")
-          .style("display", "inline-block")
-          .style("width", "10px")
-          .style("height", "10px")
-          .style("border-radius", "50%")
-          .style("background-color", "#167768");
-        
-        // Adding the descriptive label for the green markers.
-        dots.append("span")
-          .text("Pathway pair (Jaccard indices)");
-        
-        // Displaying a short explanation of the interpretation of the Jaccard index.
+        // Explaining the plotted circles and the Jaccard index.
         panel.append("p")
           .style("font-size", "0.8rem")
           .style("color", "#526269")
           .style("margin", "8px 0 0")
           .text(
-            "Jaccard index: 0 = no shared entries; " +
-            "1 = identical sets."
+            "Each green circle represents a pathway pair. " +
+            "Jaccard index: 0 = no shared entries; 1 = identical sets."
           );
       }
 
