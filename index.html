@@ -370,10 +370,21 @@
           "WP357" "WP143" "WP311" "WP197"
           "WP1495" "WP465" "WP497" "WP100"
         }
+
+        # P2410: WikiPathways ID
+        # P703: found in taxon
+        # Q15978631: Homo sapiens
+        # P527: has part(s)
+
         ?pathway wdt:P2410 ?wpid ;
                 wdt:P703 wd:Q15978631 ;
                 wdt:P527 ?gene .
+
+        # P31: instance of
+        # Q7187: gene
+
         ?gene wdt:P31 wd:Q7187 .
+
         SERVICE wikibase:label {
           bd:serviceParam wikibase:language "en" .
         }
@@ -384,7 +395,7 @@
       // Defining the gene-EC SPARQL query.
       const enzymeEcQuery = `
       SELECT DISTINCT
-        ?gene ?geneLabel 
+        ?gene ?geneLabel
         ?product ?productLabel ?ecNumber
       WHERE {
         {
@@ -395,21 +406,40 @@
               "WP357" "WP143" "WP311" "WP197"
               "WP1495" "WP465" "WP497" "WP100"
             }
+
+            # P2410: WikiPathways ID
+            # P703: found in taxon
+            # Q15978631: Homo sapiens
+            # P527: has part(s)
+
             ?pathway wdt:P2410 ?wpid ;
                     wdt:P703 wd:Q15978631 ;
                     wdt:P527 ?gene .
+
+            # P31: instance of
+            # Q7187: gene
+
             ?gene wdt:P31 wd:Q7187 .
           }
         }
+
         OPTIONAL {
+          # P688: encodes
           ?gene wdt:P688 ?product .
+
           OPTIONAL {
+            # P352: UniProt protein ID
             ?product wdt:P352 ?uniprotId .
           }
+
           OPTIONAL {
+            # P591: EC number
+            # P660: EC enzyme classification
+
             ?product (wdt:P591|wdt:P660/wdt:P591) ?ecNumber .
           }
         }
+
         SERVICE wikibase:label {
           bd:serviceParam wikibase:language "en" .
         }
